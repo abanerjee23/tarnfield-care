@@ -9,6 +9,10 @@ Run requests or container-instance samples and no Agent Runtime requests or
 CPU/memory allocation samples in the preceding seven days. No local process
 was listening on the documented chat, gateway, dashboard proxy or playground ports.
 
+**Decision on 14 December 2026.** Keep project billing linked and preserve all
+stored data, including the policy corpus and its backing collection. The
+collection continues to incur vector storage charges between chat requests.
+
 | Area | Inventory at inspection |
 |---|---|
 | Retrieval | One serverless RAG corpus in `us-central1`, containing the returns policy, catalogue and legacy billing policy. One matching Vector Search 2.0 collection (`vertex-rag-7537785527102078976`), with no collection indexes. Storage accrued charges while the collection existed. |
