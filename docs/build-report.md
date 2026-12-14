@@ -96,3 +96,17 @@ integration port and an unsupported Node 18 runtime. The isolated run and Node 2
 resolved those environment failures without changing application code. These
 checks do not establish live-model quality, managed-memory isolation or release
 readiness.
+
+## 14 December 2026 verification
+
+The November source revision (`f501b8d`) adds a 24-case review suite and four
+draft scorer examples. Confirm the draft labels and reserve a separate holdout
+before using Braintrust scores to make a release decision.
+
+| Check | Result |
+|---|---|
+| Backend unit and integration suites in a clean checkout | 136 passed, one live-model test skipped. The SDK adapter tests used an offline project ID. |
+| Frontend on a supported Node runtime | 30 tests passed, TypeScript passed and the Next.js production build succeeded. |
+| RAG cost reminder | Seven simulated mode/corpus combinations passed. The read-only live check warned about the serverless corpus. |
+| Customer-facing quality | No new model answers generated or scored in this review. |
+| Cloud operations | The [project audit](deployment.md#cloud-audit-on-14-december-2026) records the inventory, usage signals and storage charge. |

@@ -53,7 +53,7 @@ Run `uv run pytest tests/unit tests/integration`. Fix issues until all tests pas
 **Requires explicit human approval.** Run `agents-cli deploy` only after user confirms. See [the deployment guide](docs/deployment.md) for details.
 
 ### Phase 6: Production Deployment
-Follow [the current deployment runbook](docs/deployment.md). The existing Agent Runtime and private Cloud Run dashboard are already deployed; documentation changes do not require redeployment. Preserve the runtime ID and both secret bindings during approved updates. Existing manually provisioned resources must be reconciled/imported before adopting Terraform. CI/CD and a public customer frontend remain future work.
+Follow [the current deployment runbook](docs/deployment.md). Check the dated inventory before using the legacy Agent Runtime or private Cloud Run dashboard. Use the offline tests for documentation updates. Preserve the runtime ID and both secret bindings during approved updates. Existing manually provisioned resources must be reconciled/imported before adopting Terraform. CI/CD and a public customer frontend remain future work.
 
 ## Development Commands
 

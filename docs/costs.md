@@ -20,9 +20,23 @@ Model calls use the Gemini Developer API; retrieval and managed state use Google
 Cloud. Keep these billing paths separate. One intended model response is not a
 fixed price per turn: retries, context length and memory work still matter.
 
-Existing legacy Cloud Run and Firestore resources may continue to cost money,
-even though the current source does not use them. Inventory them and obtain
-retirement approval after replacement and rollback verification.
+## Checking idle cost
+
+On 14 December 2026 the project-filtered Billing Report showed **0.42 GiB-month
+of Vector Search V2 Data Stored** for December 1–14. It was the only SKU with
+a nonzero displayed subtotal. The named corpus and its Vector Search collection
+shared the same numeric ID. Serverless RAG can retain billable vectors between
+requests. [Google's serverless RAG pricing notes](https://docs.cloud.google.com/gemini/platform/build/rag-engine/serverless-mode#pricing).
+
+1. Check the billing link with `gcloud billing projects describe gemini-enterprise-learning`.
+2. In Billing → Reports, select only this project, choose the usage dates and group by SKU. Check credits, currency and the last reported usage date.
+3. Use `make rag-status` for the configured region. Check Vector Search 2.0 collections separately, including after any corpus removal. Match the collection name to the corpus ID.
+4. Check the retained services and recent monitoring signals in the [deployment inventory](deployment.md#cloud-audit-on-14-december-2026). Reconcile usage dates after reporting catches up.
+
+Removing a named corpus interrupts live policy retrieval. Unprovisioning Spanner
+affects RAG data across the project and region. Unlinking billing affects the
+whole project and can permanently remove resources. Prior usage can still post
+after shutdown. [Google Cloud billing controls](https://docs.cloud.google.com/billing/docs/how-to/modify-project#disable_billing_for_a_project).
 
 ## What has been recorded
 
@@ -57,9 +71,11 @@ live smoke tests use cloud services and may write managed session/memory data.
 
 ## Operational controls
 
-Use `make rag-status` to inspect both the corpus and project/location billing
-mode. Deleting a corpus alone does not unprovision a basic RAG instance; project-wide
-mode changes require deliberate review.
+Use `make rag-status` to inspect the corpus and its regional RAG mode. The
+optional local reminder (`bash scripts/rag_cost_check.sh --force`) flags a
+provisioned tier or an existing serverless corpus. It stays silent on lookup
+failure and covers only the configured corpus and region. Use Billing Reports
+for the project-wide check.
 
 Budget alerts, per-user quotas, quality/cost alert thresholds and routine billing
 ownership remain release work. Trace delivery does not configure these controls.

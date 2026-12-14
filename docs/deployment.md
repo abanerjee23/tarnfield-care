@@ -1,23 +1,33 @@
 # Deployment and operations
 
-> Build update — 4 October 2026: source now contains only the single policy agent.
-> This inventory describes the older live deployment and remains for recovery.
-> The local customer gateway executes current source with managed state; it does
-> not invoke the old deployed model workflow. No cloud resources were removed.
-> Legacy action smoke scripts have been deleted; do not follow their commands.
+## Cloud audit on 14 December 2026
 
-Status checked **1 October 2026**. This runbook describes the existing portfolio
-deployment and its boundaries. Documentation edits do not require redeployment.
-Braintrust is the chosen platform for future evaluation and observability.
-Integration and rollout are pending. See the [observability plan](observability.md).
+Scope was the configured project `gemini-enterprise-learning`. Project billing was
+enabled at inspection. The project-filtered December 1–14 Billing Report showed
+one nonzero SKU, **Vector Search V2 Data Stored**. Monitoring returned no Cloud
+Run requests or container-instance samples and no Agent Runtime requests or
+CPU/memory allocation samples in the preceding seven days. No local process
+was listening on the documented chat, gateway, dashboard proxy or playground ports.
 
-The product entry point is **[Tarnfield Care customer chat](http://127.0.0.1:3010)**,
-currently hosted locally and running the current single-agent source with managed state.
-Follow [the frontend setup guide](frontend.md) to start it. The private
-reviewer service below belongs to the legacy deployment; public customer hosting is
-not deployed yet.
+| Area | Inventory at inspection |
+|---|---|
+| Retrieval | One serverless RAG corpus in `us-central1`, containing the returns policy, catalogue and legacy billing policy. One matching Vector Search 2.0 collection (`vertex-rag-7537785527102078976`), with no collection indexes. Storage accrued charges while the collection existed. |
+| Agent and reviewer | One legacy Agent Runtime with minimum 0 and maximum 10 instances, 16 sessions and six memories. One Cloud Run reviewer service with no configured minimum and request-based CPU. No Cloud Run jobs. |
+| Other storage | One Firestore database with PITR disabled and no backup schedule. One Artifact Registry repository (930,008,425 bytes), one Cloud Build bucket (seven object versions, 3,632,419 bytes) and two enabled secret versions. Two hidden BigQuery datasets were visible. One listed no tables and table-list access was denied for the other. |
+| Compute and triggers | No Compute Engine VMs, disks, snapshots, instance group managers, reservations, commitments, forwarding rules or routers. The reserved address was internal VPC peering. No Cloud SQL instances or Pub/Sub topics/subscriptions. Global and `us-central1` Cloud Build checks found no active builds or repository triggers. |
+| AI hosting | Regional Vertex checks found no model endpoints, deployed index endpoints, persistent resources, custom jobs, batch prediction jobs, pipelines or notebook runtimes. A Firebase Hosting site had no releases. |
 
-## Existing cloud inventory (last verified 1 October 2026)
+The audit used service-specific APIs. Cloud Asset Inventory was disabled.
+The local Gemini key belongs to this project. Its project-scoped API request metric returned no samples over seven days.
+The [cost guide](costs.md#checking-idle-cost) explains how to repeat the billing check.
+Billing reports can lag usage. [Google Cloud reporting delays](https://docs.cloud.google.com/billing/docs/how-to/resolve-issues#delayed_billing).
+
+## October deployment and recovery reference
+
+The following addresses and rollout observations were recorded on 1 October 2026.
+The local customer gateway executes the current policy agent. The private reviewer
+and the deployed multi-agent workflow belong to the earlier build. Braintrust
+integration and public customer hosting remain pending.
 
 | Component | Location or address | Verified state and boundary |
 |---|---|---|

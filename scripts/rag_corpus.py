@@ -9,8 +9,7 @@ always resolved by its stable display name.
 
 SDK note: this uses the `agentplatform` client rather than the older
 `vertexai.rag`, which is deprecated and, more importantly, cannot express
-serverless mode -- the only mode available to new projects in several regions,
-and the one without a provisioned Spanner instance. All SDK calls live in this
+serverless mode. Serverless vector storage can accrue charges between requests. All SDK calls live in this
 file and app/retrieval.py.
 """
 
@@ -83,9 +82,9 @@ def _mode(client) -> str:
 
 def _cost_note(mode: str) -> str:
     if mode == "serverless":
-        return "serverless -- billed per use, no provisioned instance"
+        return "serverless RAG; retained vector storage can accrue charges while idle"
     if mode == "unprovisioned":
-        return "not billing"
+        return "Spanner tier unprovisioned; check vector storage and other services separately"
     if mode.startswith("unknown"):
         return "could not read the tier; do not assume either way"
     return f"{mode} -- PROVISIONED INSTANCE, BILLING CONTINUOUSLY"
@@ -197,9 +196,8 @@ def unprovision(args: argparse.Namespace) -> None:
 def serverless(args: argparse.Namespace) -> None:
     """Switch this project+location to serverless mode.
 
-    Serverless is billed per use with no provisioned instance, which removes the
-    standing cost that 2.5/2.6 are built around. It is also the only mode open to
-    new projects in several regions -- Spanner mode is allowlist-only there.
+    Vector storage can still bill while idle. Check the mode, collections and
+    project billing report separately.
 
     Changes project-level config, so it is a deliberate command rather than
     something `up` does silently.
@@ -237,7 +235,7 @@ def main() -> None:
     srv = sub.add_parser("serverless", help="switch to serverless mode (no standing instance)")
     srv.add_argument("--yes", action="store_true", help="proceed even if a corpus exists")
     srv.set_defaults(func=serverless)
-    unp = sub.add_parser("unprovision", help="halt RAG Engine billing (destructive)")
+    unp = sub.add_parser("unprovision", help="unprovision RAG Spanner storage in this region (destructive)")
     unp.add_argument("--yes", action="store_true", help="skip the confirmation prompt")
     unp.set_defaults(func=unprovision)
     args = parser.parse_args()

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Warn when the Vertex AI RAG Engine tier is still provisioned and billing.
+# Remind the operator about provisioned RAG or retained serverless vectors.
 #
 # Wired to the Stop hook in .claude/settings.json. Stop fires after every
 # assistant turn, so this must be cheap:
@@ -7,9 +7,9 @@
 #   * async in the hook config -- it never blocks the turn ending
 #   * always exits 0 -- a cost reminder must never break the session
 #
-# Why this exists: the RAG Engine billing tier is a project+location singleton,
-# not a property of the corpus. `make rag-down` deletes the corpus and leaves
-# the meter running. See docs/build-plan.md 2.5.
+# A provisioned tier can bill without a corpus. A serverless corpus can
+# retain billable vector storage even when the chatbot receives no traffic.
+# For project-wide verification use docs/costs.md.
 #
 # Run directly with --force to check now, ignoring the throttle.
 
@@ -31,26 +31,21 @@ mkdir -p "$ROOT/.claude" && touch "$MARKER"
 
 status="$(cd "$ROOT" && uv run python scripts/rag_corpus.py status 2>/dev/null)" || exit 0
 
-tier="$(printf '%s\n' "$status" | awk -F': *' '/^Tier/ {print $2; exit}')"
-location="$(printf '%s\n' "$status" | awk -F': *' '/^Location/ {print $2; exit}')"
+mode="$(printf '%s\n' "$status" | awk '/^Mode *:/ {print $3; exit}')"
+location="$(printf '%s\n' "$status" | awk '/^Location *:/ {print $3; exit}')"
 
-# Unprovisioned is the goal state. Unknown means we could not reach the API --
-# say nothing rather than cry wolf.
-case "$tier" in
-  Unprovisioned|""|unknown*) exit 0 ;;
+case "$mode" in
+  serverless)
+    printf '%s\n' "$status" | grep -q '^Corpus *: projects/' || exit 0
+    message="The serverless RAG corpus in $location retains vector storage that can accrue charges while idle."
+    ;;
+  basic|scaled|enterprise|spanner)
+    message="The RAG Engine $mode tier in $location can accrue charges even without a corpus."
+    ;;
+  *) exit 0 ;;
 esac
 
-if printf '%s\n' "$status" | grep -q "does not exist"; then
-  detail="no corpus exists, and the tier bills anyway"
-else
-  detail="corpus is up"
-fi
-
-python3 - "$tier" "$location" "$detail" <<'PY'
+python3 - "$message" <<'PYTHON'
 import json, sys
-tier, location, detail = sys.argv[1], sys.argv[2], sys.argv[3]
-print(json.dumps({"systemMessage":
-    f"RAG Engine is still billing: tier {tier} in {location} ({detail}). "
-    f"Run `make rag-unprovision` when you are done for a while — "
-    f"`make rag-down` does not stop the meter."}))
-PY
+print(json.dumps({"systemMessage": sys.argv[1] + " See docs/costs.md to verify project costs."}))
+PYTHON

@@ -6,8 +6,7 @@ A customer asks about returns/exchanges and receives a sourced policy explanatio
 The UI offers policy links, conversation history and helpful uncertainty, without
 claiming to execute refunds, exchanges or support requests.
 
-Open [Tarnfield Care](http://127.0.0.1:3010). This is a local portfolio preview,
-not a public customer release.
+After starting the preview, open [Tarnfield Care](http://127.0.0.1:3010). The current customer interface runs locally.
 
 ## Architecture
 
@@ -62,9 +61,10 @@ npm --prefix frontend run build
 
 For isolated Python verification, use a clean checkout without local `.env`
 overrides, disable the legacy Arize exporter and set `TEST_SERVER_PORT` to an unused port.
-Local secret overrides can otherwise enable tracing during instrumentation tests.
+Set `GOOGLE_CLOUD_PROJECT=tarnfield-offline-test` for the SDK adapter tests and
+`RUN_LIVE_AGENT_TESTS=0` to skip the real model call. Local secret overrides can otherwise enable tracing during instrumentation tests.
 See [build report](build-report.md) for dated results and end-to-end evidence.
 
 Public hosting still requires identity/ownership decisions, privacy controls,
 distributed request coordination, abuse limits, calibrated quality evaluations,
-monitoring and approved deployment. No live cloud resources were retired.
+monitoring and approved deployment. Check the [dated cloud inventory](deployment.md#cloud-audit-on-14-december-2026) before running live turns.

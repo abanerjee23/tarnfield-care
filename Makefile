@@ -1,9 +1,8 @@
 # customer-chatbot-rag
 #
 # RAG mode is a project+location setting rather than a corpus property. A
-# provisioned/basic instance can bill continuously; the current serverless mode
-# is billed per use. Deleting a corpus alone does not unprovision an instance.
-# See docs/build-plan.md section 6 and docs/costs.md.
+# provisioned/basic instance can bill continuously. Serverless vector storage
+# can also bill between requests. See docs/costs.md.
 
 PORT ?= 8080
 SESSION_DB ?= ./.sessions/sessions.db
@@ -30,10 +29,10 @@ rag-status:  ## Show corpus contents AND the billing tier
 rag-down:  ## Delete the corpus (does NOT unprovision a basic RAG instance)
 	uv run python scripts/rag_corpus.py down
 
-rag-serverless:  ## Switch to serverless mode -- billed per use, no standing instance
+rag-serverless:  ## Switch to serverless RAG (stored vectors can still bill)
 	uv run python scripts/rag_corpus.py serverless
 
-rag-unprovision:  ## Halt RAG Engine billing. Destructive, project-wide.
+rag-unprovision:  ## Unprovision RAG Spanner storage. Destructive within the project and region.
 	uv run python scripts/rag_corpus.py unprovision
 
 # --- Development --------------------------------------------------------------

@@ -36,7 +36,7 @@ The local gateway executes current source, not the old deployed multi-agent code
 | Judge calibration | Historical results recorded | Three Arize judges each matched eight known human-labelled examples. Braintrust scorer setup and independent validation are pending |
 | Behavioural evaluation | Pending | Run fresh assistant outputs in Braintrust under the three-criterion rubric after held-out judge validation |
 | Observability | Braintrust selected | Verify trace export and privacy on the managed-state customer path. Arize delivery was verified on the earlier deployment |
-| Deployment/retirement | Pending approval | New source not deployed; no cloud services deleted |
+| Deployment and cost | Current agent is local | The [December audit](deployment.md#cloud-audit-on-14-december-2026) records legacy resources and the vector storage charge |
 
 ## 4. Evaluation and release gates
 

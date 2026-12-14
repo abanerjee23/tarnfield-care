@@ -4,10 +4,11 @@ Clear returns and exchanges guidance for customers of a fictional running
 retailer. Tarnfield Care explains the relevant policy, shows its sources and
 helps customers understand their next step.
 
-**Status:** working local preview with cloud retrieval and conversation memory.
-Braintrust is the chosen platform for evaluations and observability. Its
-integration, independent judge validation and evaluation of fresh assistant
-answers are pending.
+**Status on 14 December 2026.** The single-agent customer preview is implemented locally.
+The November update added 24 customer-review cases and four draft scoring examples.
+Braintrust integration, independent judge validation and fresh-answer evaluation
+are pending. The [cloud audit](docs/deployment.md#cloud-audit-on-14-december-2026) found
+idle compute and a charge for retained vector data.
 
 ## Who it helps
 
@@ -164,8 +165,7 @@ make chat-ui
 Open [Tarnfield Care locally](http://127.0.0.1:3010).
 
 Public hosting, deployment of the current agent, release monitoring and rollback
-verification are pending. Earlier cloud services remain separate from the local
-preview; their inventory is in the [deployment guide](docs/deployment.md).
+verification are pending. The [deployment guide](docs/deployment.md) records the cloud dependencies and the legacy services.
 
 Track cost per successful answer, including retrieval, memory, model calls,
 retries and evaluation. There is no representative cost baseline for this design
